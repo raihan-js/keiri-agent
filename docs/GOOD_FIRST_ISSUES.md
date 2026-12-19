@@ -1,4 +1,4 @@
-# Two issues to open (text ready to paste)
+# Two good first issues (opened on 2026-12-19 as #2 and #3; the text is kept here)
 
 ## 1. Sole-proprietor invoices: review them for the right reason
 

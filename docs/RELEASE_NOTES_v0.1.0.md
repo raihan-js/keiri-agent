@@ -16,7 +16,7 @@ Unsafe auto-approval (approved with a wrong field): v1 17.0% [12.9, 21.7], v2 4.
 
 ## Tests
 
-Repository: 72 passed, 1 skipped (the validation-split oracle needs `scripts/fetch_data.py`), with a PostgreSQL service. Skill: 67 passed, including parity (1,200 graph decisions and 6,000 corrupted invoices, no differences).
+Repository: 72 passed, 1 skipped (the validation-split oracle needs `scripts/fetch_data.py`), with a PostgreSQL service. Skill: 70 passed, including parity (1,200 graph decisions and 6,000 corrupted invoices, no differences).
 
 ## Known limitations
 
