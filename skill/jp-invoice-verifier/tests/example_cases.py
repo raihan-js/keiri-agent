@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
-REG = ["--registry", "registry_example.jsonl"]
+REG = ["--registry", "registry_example.json"]
 # name -> (invoice, extra arguments; "{ledger}" is replaced by a fresh ledger path, so the run starts with an empty ledger)
 CASES = {
     "ok": ("invoice_ok.json", REG),

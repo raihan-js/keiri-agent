@@ -55,7 +55,7 @@ def _cli(args, cwd, tmp_path):
 def test_commit_records_a_post_once_and_then_calls_the_next_copy_a_duplicate(tmp_path):
     ex = SKILL / "examples"
     ledger = tmp_path / "ledger.json"
-    base = [str(ex / "invoice_ok.json"), "--registry", str(ex / "registry_example.jsonl"), "--ledger", str(ledger)]
+    base = [str(ex / "invoice_ok.json"), "--registry", str(ex / "registry_example.json"), "--ledger", str(ledger)]
     first = json.loads(_cli(base + ["--commit", "--invoice-id", "inv-A", "--recorded-at", "2026-12-19T00:00:00+00:00"], ex, tmp_path).stdout)
     assert first["decision"] == "post" and first["recorded"] is True
     entries = json.loads(ledger.read_text(encoding="utf-8"))["entries"]
@@ -70,14 +70,14 @@ def test_commit_records_a_post_once_and_then_calls_the_next_copy_a_duplicate(tmp
 def test_commit_never_records_a_review_without_a_named_approver_and_never_a_reject(tmp_path):
     ex = SKILL / "examples"
     ledger = tmp_path / "ledger.json"
-    base = [str(ex / "invoice_bad_tax.json"), "--registry", str(ex / "registry_example.jsonl"), "--ledger", str(ledger), "--commit"]
+    base = [str(ex / "invoice_bad_tax.json"), "--registry", str(ex / "registry_example.json"), "--ledger", str(ledger), "--commit"]
     r = json.loads(_cli(base, ex, tmp_path).stdout)
     assert r["decision"] == "review" and not r["recorded"] and "--human-approved" in r["commit"] and not ledger.exists()
     r = json.loads(_cli(base + ["--human-approved", "Tanaka"], ex, tmp_path).stdout)
     assert r["recorded"] is True
     e = json.loads(ledger.read_text(encoding="utf-8"))["entries"][0]
     assert e["approved_by"] == "human:Tanaka" and e["override_reasons"] == ["tax:tax_mismatch"]
-    dup = json.loads(_cli([str(ex / "invoice_duplicate.json"), "--registry", str(ex / "registry_example.jsonl"), "--ledger", str(ex / "ledger_example.json"),
+    dup = json.loads(_cli([str(ex / "invoice_duplicate.json"), "--registry", str(ex / "registry_example.json"), "--ledger", str(ex / "ledger_example.json"),
                            "--commit", "--human-approved", "Tanaka"], ex, tmp_path).stdout)
     assert dup["decision"] == "reject" and not dup["recorded"] and "never recorded" in dup["commit"]
 

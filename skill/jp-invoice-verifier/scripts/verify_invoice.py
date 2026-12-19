@@ -129,7 +129,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("invoice", help="JSON file with the extracted invoice (references/schema.md)")
     ap.add_argument("--invoice-id", help="id used as the ledger key (default: the file name without extension)")
-    ap.add_argument("--registry", nargs="+", metavar="PATH", help="registry file(s) or folder: NTA all-records CSV (UTF-8) or JSONL; without it nothing can be posted")
+    ap.add_argument("--registry", nargs="+", metavar="PATH", help="registry file(s) or folder: NTA all-records CSV (UTF-8), or .json / .jsonl records; without it nothing can be posted")
     ap.add_argument("--po", metavar="PO.json", help="purchase orders; turns PO matching on")
     ap.add_argument("--ledger", metavar="LEDGER.json", help="ledger of posted invoices; turns the duplicate check on; the only file this script writes, and only with --commit")
     ap.add_argument("--commit", action="store_true", help="record the invoice in the ledger if the decision is post (needs --ledger)")

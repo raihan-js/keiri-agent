@@ -229,6 +229,39 @@ def test_registry_errors_are_clear(tmp_path):
         OfflineRegistry([bad]).lookup("T1010001002431")
 
 
+def test_json_array_registry_answers_like_jsonl(tmp_path):
+    recs = [A, B, C]
+    as_jsonl = OfflineRegistry([_jsonl(tmp_path / "r.jsonl", recs)])
+    (tmp_path / "r.json").write_text(json.dumps([r.__dict__ for r in recs], ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "wrapped.json").write_text(json.dumps({"records": [r.__dict__ for r in recs]}, ensure_ascii=False), encoding="utf-8")
+    for path in (tmp_path / "r.json", tmp_path / "wrapped.json"):
+        r = OfflineRegistry([path])
+        for reg, day in (("T1010001002431", "2024-05-01"), ("T1010001002431", "2023-09-30"), ("T1000030200015", "2024-04-01"),
+                         ("T1010001026769", "2025-12-01"), ("T9999999999999", "2024-05-01")):
+            assert r.status(reg, day) == as_jsonl.status(reg, day)
+        assert r.lookup("T1010001002431") == as_jsonl.lookup("T1010001002431")
+
+
+def test_a_folder_reads_json_files_too(tmp_path):
+    (tmp_path / "a.json").write_text(json.dumps([A.__dict__], ensure_ascii=False), encoding="utf-8")
+    _jsonl(tmp_path / "b.jsonl", [C])
+    (tmp_path / "ignored.txt").write_text("x")
+    r = OfflineRegistry([tmp_path])
+    assert r.status("T1010001002431", "2024-05-01") == "valid" and r.status("T1010001026769", "2025-12-01") == "revoked"
+
+
+def test_malformed_json_registries_are_value_errors_not_tracebacks(tmp_path):
+    (tmp_path / "notjson.json").write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError):
+        OfflineRegistry([tmp_path / "notjson.json"]).lookup("T1010001002431")
+    (tmp_path / "scalar.json").write_text("42", encoding="utf-8")
+    with pytest.raises(ValueError, match="array of records"):
+        OfflineRegistry([tmp_path / "scalar.json"]).lookup("T1010001002431")
+    (tmp_path / "norecord.json").write_text(json.dumps([{"name": "x"}]), encoding="utf-8")
+    with pytest.raises(ValueError, match="malformed"):
+        OfflineRegistry([tmp_path / "norecord.json"]).lookup("T1010001002431")
+
+
 # ---------------------------------------------------------------- the verification layers
 def _good(registry_path):
     return {"issuer_name": "株式会社恵友", "registration_number": "T1010001002431", "issue_date": "2024-05-01", "recipient_name": "合同会社受取",

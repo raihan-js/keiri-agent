@@ -31,7 +31,7 @@ A JSON list (or `{"purchase_orders": [...]}`) of:
 
 ## Registry (`--registry`, optional but needed to approve)
 
-`.csv`: the NTA all-records download, UTF-8, 24 columns, no header (columns used: 1 number, 2 process, 4 kind, 6 latest, 7 registered, 9 revoked, 10 expired, 18 name). `.jsonl`: `{"reg_no", "name", "address", "process", "registered", "revoked", "expired"}` per line (`examples/registry_example.jsonl`). A folder reads every `.csv` and `.jsonl` in it.
+`.csv`: the NTA all-records download, UTF-8, 24 columns, no header (columns used: 1 number, 2 process, 4 kind, 6 latest, 7 registered, 9 revoked, 10 expired, 18 name). `.json`: an array of `{"reg_no", "name", "address", "process", "registered", "revoked", "expired"}` (`examples/registry_example.json`); `.jsonl` takes the same records, one per line. A folder reads every `.csv`, `.json` and `.jsonl` in it.
 
 ## Output (stdout, one JSON object; exit code 0 whenever a decision was made, 2 for an input error)
 

@@ -34,7 +34,7 @@ Copy numbers exactly as printed (integers in yen, no commas). `rate` is 10, or 8
 
 | Option | What | Effect if missing |
 |---|---|---|
-| `--registry PATH...` | the NTA registry as an offline file: the all-records CSV (UTF-8) or a JSONL file; a file or a folder | The number and issuer name cannot be confirmed. Result is always `review` with `registry:unchecked`. Ask the user to download the NTA file; do not skip this. |
+| `--registry PATH...` | the NTA registry as an offline file: the all-records CSV (UTF-8), or a small `.json` or `.jsonl` file of records; a file or a folder | The number and issuer name cannot be confirmed. Result is always `review` with `registry:unchecked`. Ask the user to download the NTA file; do not skip this. |
 | `--po FILE` | purchase orders (`references/schema.md`) | PO matching is off |
 | `--ledger FILE` | posted invoices (JSON). Turns the duplicate check on | Duplicate check is off |
 
