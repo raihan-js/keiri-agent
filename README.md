@@ -134,7 +134,7 @@ The deterministic part of the decision, without LangGraph, PostgreSQL or any mod
 
 ```bash
 python3 skill/jp-invoice-verifier/scripts/verify_invoice.py skill/jp-invoice-verifier/examples/invoice_ok.json \
-    --registry skill/jp-invoice-verifier/examples/registry_example.jsonl --format text
+    --registry skill/jp-invoice-verifier/examples/registry_example.json --format text
 ```
 
 It is held to the graph by a parity test: on the 600 synthetic test invoices (each with a perfect and the fine-tuned extraction, 1,200 decisions with reasons) the skill and the graph agree on every one, and on 6,000 randomly corrupted invoices the verification layers agree on decisions and reasons. Without a registry file the skill can only route to `review` (the evaluated rule never approves without the registry and issuer-name checks). Same limits as above: synthetic validation only, recipient, invoice number, issue date and item text unchecked without a PO, not tax or accounting advice. Licences: [`LICENSES.md`](LICENSES.md).
