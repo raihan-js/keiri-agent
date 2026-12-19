@@ -17,6 +17,7 @@ CASES = {
     "duplicate": ("invoice_duplicate.json", REG + ["--ledger", "ledger_example.json", "--po", "po_match.json"]),
     "po_match": ("invoice_ok.json", REG + ["--po", "po_match.json", "--ledger", "{ledger}"]),
     "no_registry": ("invoice_ok.json", []),
+    "receipt": ("receipt_simplified.json", REG),
 }
 
 # Runs the script with every way out of the process blocked, so a run that needs the network fails loudly instead of quietly succeeding.

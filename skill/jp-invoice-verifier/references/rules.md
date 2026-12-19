@@ -4,7 +4,7 @@ The rules are the ones in the keiri-agent and invoice-check-jp repositories, cop
 
 ## Checks, in order (reason codes in brackets)
 
-1. **Schema** (`schema:*`). Required fields present and typed; date parses and lies in 2023-10-01..2026-12-31. If a required field is missing nothing else runs.
+1. **Schema** (`schema:*`). Required fields present and typed (a `simplified` invoice needs no `recipient_name`, and may omit a per-rate `tax` when its amounts include tax); date parses and lies between 2023-10-01 and 31 days after today (`--date-max` pins the upper bound). If a required field is missing nothing else runs.
 2. **Check digit** (`check_digit:invalid`). `T` + 13 digits whose first digit is the corporate-number check digit: `9 - (sum of digit x weight) mod 9` over the other 12 digits from the right, weights 1, 2, 1, 2, ... Catches nearly every single-digit typo. Blind spot: swapping 0 and 9 keeps the check digit. A sole proprietor's number fails it (not a corporate number).
 3. **Registry** (`registry:not_found | not_yet_registered | revoked | expired | unchecked | no_number`). The number must be in the registry file and active on the invoice date. Without a registry file: `registry:unchecked`, so the decision is review.
 4. **Issuer name** (`name:different | no_record`). The printed name must equal the registry name after normalisation, or equal it without the legal form (株式会社 etc.). Catches a valid but wrong number.

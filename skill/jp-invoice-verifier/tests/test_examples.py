@@ -32,7 +32,7 @@ def test_example_matches_expected_offline(name, clean_copy, tmp_path):
 def test_expected_decisions_are_the_ones_the_docs_promise():
     got = {n: json.loads((SKILL / "examples" / f"expected_{n}.json").read_text(encoding="utf-8")) for n in CASES}
     assert {n: g["decision"] for n, g in got.items()} == {"ok": "post", "bad_tnumber": "review", "bad_tax": "review", "duplicate": "reject",
-                                                          "po_match": "post", "no_registry": "review"}
+                                                          "po_match": "post", "no_registry": "review", "receipt": "post"}
     assert got["ok"]["profile"] == "v2_verify" and got["po_match"]["profile"] == "v3_verify_po"
     assert got["no_registry"]["reasons"] == ["registry:unchecked"]
     assert got["bad_tnumber"]["reasons"][0] == "check_digit:invalid"

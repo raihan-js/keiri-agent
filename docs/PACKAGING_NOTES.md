@@ -64,6 +64,8 @@ A PO: `po_id`, `supplier_reg_no`, `buyer_name`, `lines` (`description`, `quantit
 - The graph's `review` pause is replaced by returning `review` with reasons; the buyer's agent asks the human and, if approved, records with `--commit --human-approved NAME`.
 - The graph audit entries carry no clock (deterministic); the skill's `audit` list does the same. Only ledger entries written by `--commit` carry a time.
 - Real NTA registry: only corporations are loaded (`kind == 2`), same as the repo. Sole proprietors are not covered.
+- **Issue-date window (changed in skill 1.1).** The repository accepts 2023-10-01 to 2026-12-31, the span of its synthetic data. Used as it was, the skill would send every invoice dated 2027 or later to review. The skill accepts 2023-10-01 to 31 days after today (`--date-max` pins it). The parity test pins the skill to the repository's window (`GRAPH_DATE_MAX`), so the two are still compared on one rule; this is the only parity difference. The graph and the frozen evaluation are untouched.
+- **Simplified invoices (added in skill 1.1).** `invoice_type: "simplified"` (適格簡易請求書, a receipt) needs no `recipient_name`, and a per-rate `tax` may be omitted when the amounts include tax and the receipt prints only the applicable rate. The graph has no such type. Standard invoices (the default) behave exactly as before, which the parity test confirms on the same 1,200 decisions and 6,000 corrupted invoices.
 
 ## 8. Evaluation facts the listing may cite (scoped; do not extend)
 

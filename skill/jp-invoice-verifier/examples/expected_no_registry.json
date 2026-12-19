@@ -1,7 +1,8 @@
 {
   "skill": "jp-invoice-verifier",
-  "version": "1.0",
+  "version": "1.1",
   "invoice_id": "invoice_ok",
+  "invoice_type": "standard",
   "profile": "v2_verify",
   "decision": "review",
   "policy_decision": "human_review",
@@ -55,7 +56,7 @@
     },
     "issue_date": {
       "status": "partial",
-      "how": "must parse and lie in 2023-10-01..2026-12-31; whether it is the right date is not checked"
+      "how": "must parse and lie between 2023-10-01 and a month after today; whether it is the right date is not checked"
     },
     "tax_included": {
       "status": "checked",
@@ -92,6 +93,7 @@
     "floor",
     "half_up"
   ],
+  "notes": [],
   "audit": [
     {
       "node": "ingest",

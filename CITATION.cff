@@ -7,8 +7,8 @@ authors:
     given-names: "Akteruzzaman Raihan"
 repository-code: "https://github.com/raihan-js/keiri-agent"
 url: "https://github.com/raihan-js/keiri-agent"
-version: "0.1.1"
-date-released: "2026-12-19"
+version: "0.1.2"
+date-released: "2026-12-20"
 license: MIT
 keywords:
   - langgraph

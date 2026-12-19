@@ -2,6 +2,7 @@
 
   schema -> check_digit -> registry -> name -> tax
 
+Two differences from the repository (see schema.py): the issue-date window rolls forward (`date_max` pins it) and a simplified invoice needs no recipient.
 One addition: `registry` may be None (no registry file supplied). The registry and name layers then cannot run; they are reported as
 "unchecked" and the verdict carries `registry:unchecked`, so the decision is review. With a registry the result is identical to the original.
 """
@@ -29,10 +30,10 @@ def _layer(status, codes=()):
     return {"status": status, "codes": list(codes)}
 
 
-def verify(pred, registry=None):
+def verify(pred, registry=None, date_max=None):
     reasons, detail = [], {}
     layers = {name: _layer(NOT_RUN) for name in LAYERS}
-    schema_errs = check_schema(pred)
+    schema_errs = check_schema(pred, date_max)
     reasons += schema_errs
     layers["schema"] = _layer(FAIL if schema_errs else PASS, schema_errs)
     if schema_errs and any(e.endswith("_missing") or e.endswith("not_an_object") for e in schema_errs):
@@ -66,8 +67,10 @@ def verify(pred, registry=None):
         layers["registry"] = _layer(FAIL, ["registry:no_number"])
     if not schema_errs:
         res = check_invoice_tax([LineItem(i["description"], i["quantity"], i["unit_price"], i["amount"], i["rate"]) for i in pred["items"]],
-                                [RateTotal(t["rate"], t["subtotal"], t["tax"]) for t in pred["totals"]], pred["grand_total"], pred["tax_included"])
+                                [RateTotal(t["rate"], t["subtotal"], t.get("tax")) for t in pred["totals"]], pred["grand_total"], pred["tax_included"])
         detail["tax_convention"] = res.convention
+        if res.not_printed:
+            detail["tax_not_printed"] = res.not_printed          # absent for every invoice that prints its tax, so standard runs are unchanged
         codes = [f"tax:{e}" for e in res.errors]
         reasons += codes
         layers["tax"] = _layer(FAIL if codes else PASS, codes)

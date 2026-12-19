@@ -134,6 +134,8 @@ That is one setup, not a law of LangGraph; it is enough to say the default is no
 
 The deterministic part of the decision, without LangGraph, PostgreSQL or any model, is packaged as a standalone skill in [`skill/jp-invoice-verifier/`](skill/jp-invoice-verifier/): a `SKILL.md` an agent can follow plus a standard-library-only Python script. You (or your agent) read the invoice into the JSON schema; the script checks the T-number check digit, looks the number and issuer name up in an offline registry file you supply, recomputes the per-rate tax, checks a local ledger for duplicates, matches a PO, and returns `post`, `review` or `reject` with reasons, the fields nothing checked, and an audit trail. It makes no network calls and writes only the ledger file you name, and only with `--commit`. The skill is also listed on the [Agensi marketplace](https://agensi.io/skills/japanese-qualified-invoice-verifier-and-router), if you would rather install it from there.
 
+To use it free from Claude chat, download [`jp-invoice-verifier.zip`](https://github.com/raihan-js/keiri-agent/releases/latest/download/jp-invoice-verifier.zip) from the latest release and upload it under Settings > Capabilities; in Claude Code, unzip it into `~/.claude/skills/`. Version 1.1 (release v0.1.2) also reads shop and restaurant receipts (適格簡易請求書, no recipient) and no longer stops accepting invoices dated after 2026-12-31: the first release ended its date window where the synthetic data ended.
+
 ```bash
 python3 skill/jp-invoice-verifier/scripts/verify_invoice.py skill/jp-invoice-verifier/examples/invoice_ok.json \
     --registry skill/jp-invoice-verifier/examples/registry_example.json --format text

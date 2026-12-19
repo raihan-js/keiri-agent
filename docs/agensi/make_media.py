@@ -4,7 +4,7 @@
 Every screenshot shows the real output of `skill/jp-invoice-verifier/scripts/verify_invoice.py` on the synthetic example files: the script is run
 here and its stdout is rendered, nothing is typed in by hand. Rendering uses headless Chrome (HTML -> PNG).
 
-    python3 docs/agensi/make_media.py            # writes logo.png and screenshot-1..5.png next to this file
+    python3 docs/agensi/make_media.py            # writes logo.png and screenshot-1..6.png next to this file
 """
 import html
 import json
@@ -134,6 +134,15 @@ def main():
               "Recipient, invoice number, issue date and item text are not verified (recipient and items only against a PO file). "
               "Sole proprietors always go to review. A 1 yen tax difference toward another rounding convention passes. Not tax or accounting advice.</div></div>")
     chrome_png(page("How it fits together", "An agent skill: your agent extracts, the script decides, a person owns every post.", flow + limits), HERE / "screenshot-5.png", (1280, 800), tmp)
+
+    # 6: a receipt (適格簡易請求書): no recipient needed
+    rec = json.loads((SKILL / "examples/receipt_simplified.json").read_text(encoding="utf-8"))
+    short6 = json.dumps({k: rec[k] for k in ("invoice_type", "issuer_name", "registration_number", "issue_date", "tax_included")}, ensure_ascii=False, indent=2)
+    short6 = short6[:-2] + ",\n" + '  "items": [ ...2 lines... ],\n  "totals": [\n' + ",\n".join("    " + json.dumps(t) for t in rec["totals"]) + f'\n  ],\n  "grand_total": {rec["grand_total"]}\n}}'
+    cmd6 = "python3 scripts/verify_invoice.py \\\n    examples/receipt_simplified.json \\\n    --registry examples/registry_example.json \\\n    --format text"
+    out6 = run(["examples/receipt_simplified.json", *reg, "--format", "text"])
+    body6 = "<div class='cols'>" + window("receipt_simplified.json (no recipient)", lines(short6), size=16) + window("terminal", command(cmd6) + colour(out6), size=16) + "</div>"
+    chrome_png(page("A shop receipt: no recipient needed", "適格簡易請求書 (invoice_type: simplified). Fictitious issuer and receipt.", body6), HERE / "screenshot-6.png", (1280, 800), tmp)
 
     # logo: original mark, not derived from any government or company logo
     logo = """<!doctype html><meta charset='utf-8'><style>body{margin:0;width:512px;height:512px;background:#1f2a52;border-radius:0}
