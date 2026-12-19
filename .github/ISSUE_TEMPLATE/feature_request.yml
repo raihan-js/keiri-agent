@@ -1,0 +1,18 @@
+name: Feature request
+description: A new check, field, input format or integration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you want
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why, and how you would know it works
+      description: Which wrong decision does it prevent, or which review does it save? What test would show it?
+  - type: markdown
+    attributes:
+      value: "Constraints: no language model in the decision path; the evaluation protocol and reported numbers are not edited; synthetic data only."
