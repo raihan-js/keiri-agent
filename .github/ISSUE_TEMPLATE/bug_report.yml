@@ -1,0 +1,27 @@
+name: Bug
+description: Something crashes, hangs or behaves differently from the README
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic or made-up data only. Never paste a real invoice or a real company's details."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, what you saw (the error text, if any).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Commands and a small synthetic input.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: "Python version, OS, `pip freeze | grep -i -E 'langgraph|invoicecheck'`, whether PostgreSQL was used."

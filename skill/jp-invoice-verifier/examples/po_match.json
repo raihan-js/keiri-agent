@@ -1,0 +1,20 @@
+[
+  {
+    "po_id": "PO-EX-001",
+    "supplier_reg_no": "T4305454360012",
+    "buyer_name": "合同会社山吹運輸",
+    "total": 92021,
+    "lines": [
+      {
+        "description": "保守点検費用",
+        "quantity": 1,
+        "unit_price": 80180
+      },
+      {
+        "description": "※菓子折り",
+        "quantity": 2,
+        "unit_price": 1770
+      }
+    ]
+  }
+]

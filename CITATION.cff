@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Keiri-Agent: a LangGraph agent that verifies Japanese qualified invoices, matches purchase orders and routes each to post, review or reject"
+type: software
+authors:
+  - family-names: "Sikder"
+    given-names: "Akteruzzaman Raihan"
+repository-code: "https://github.com/raihan-js/keiri-agent"
+url: "https://github.com/raihan-js/keiri-agent"
+version: "0.1.0"
+date-released: "2026-12-19"
+license: MIT
+keywords:
+  - langgraph
+  - invoice
+  - japan
+  - qualified-invoice
+  - human-in-the-loop
+# doi: add the Zenodo DOI here once the repository is connected to Zenodo

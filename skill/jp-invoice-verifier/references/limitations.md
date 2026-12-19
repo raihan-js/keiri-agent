@@ -1,0 +1,11 @@
+# Limitations
+
+1. **Synthetic validation only.** The rules were evaluated on synthetic invoices (fictitious companies, a synthetic registry, synthetic purchase orders) produced by the author. No real invoice has been used. Real invoices differ (layouts, stamps, handwritten fields, credit notes, multi-page); nothing here says how the checks behave on them.
+2. **What the numbers say, scoped.** On 300 synthetic test invoices read by the author's fine-tuned extractor (83.0% of invoices extracted fully correctly), the share auto-approved with a wrong field was 17.0% with no checks, 4.0% with the verification layer (this skill without PO or ledger) and 2.0% with PO matching and duplicates added; most of the last improvement came from the synthetic PO world routing invoices away, not from detecting the error. Your extractor is not that one, so these are a description of the rules on that data, not a promise for your documents.
+3. **Unverified fields.** Invoice number, issue date (beyond range and registration window), recipient name and item descriptions are not verified by any check unless a PO is supplied; a PO checks the recipient and the lines only. In the author's evaluation (600 synthetic test invoices, fine-tuned extractor, full verification rule, no PO) 4.6% of the approved invoices still had an error in these fields.
+4. **Sole proprietors and individuals** are not covered: their numbers have no public check-digit rule in this form and the skill reads only corporations from the registry file. They always go to review.
+5. **1 yen tax ambiguity** and consistency-only arithmetic: see `rounding.md`.
+6. **Registry freshness.** The decision is only as current as the registry file you supply; a registration revoked after the snapshot is not seen.
+7. **Duplicates** are exact on supplier and invoice number (after width and spacing normalisation). A reissued invoice with a new number, or a misread number, is not a duplicate to this check.
+8. **Not tax, legal or accounting advice,** and not an accounting product. A person owns every `post`.
+9. **The script cannot read documents.** Extraction is yours; the quality of the decision cannot exceed the quality of the fields you give it.

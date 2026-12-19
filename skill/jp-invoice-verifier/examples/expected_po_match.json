@@ -1,0 +1,115 @@
+{
+  "skill": "jp-invoice-verifier",
+  "version": "1.0",
+  "invoice_id": "invoice_ok",
+  "profile": "v3_verify_po",
+  "decision": "post",
+  "policy_decision": "auto_approve",
+  "reasons": [],
+  "reasons_explained": {},
+  "checks": {
+    "schema": {
+      "status": "pass",
+      "codes": []
+    },
+    "check_digit": {
+      "status": "pass",
+      "codes": []
+    },
+    "registry": {
+      "status": "pass",
+      "codes": []
+    },
+    "name": {
+      "status": "pass",
+      "codes": []
+    },
+    "tax": {
+      "status": "pass",
+      "codes": []
+    },
+    "duplicate": {
+      "status": "pass",
+      "duplicate_of": null
+    },
+    "po_match": {
+      "status": "pass",
+      "po_id": "PO-EX-001",
+      "reasons": []
+    }
+  },
+  "field_coverage": {
+    "issuer_name": {
+      "status": "checked",
+      "how": "compared with the registry name"
+    },
+    "registration_number": {
+      "status": "checked",
+      "how": "check digit and registry lookup"
+    },
+    "issue_date": {
+      "status": "partial",
+      "how": "must parse and lie in 2023-10-01..2026-12-31, and the registration must be valid on it; whether it is the right date is not checked"
+    },
+    "tax_included": {
+      "status": "checked",
+      "how": "used in the tax arithmetic (a wrong flag changes the expected tax); internal consistency only"
+    },
+    "items_amounts": {
+      "status": "checked",
+      "how": "quantity x unit price = amount, per-rate sums; internal consistency only"
+    },
+    "totals_and_grand_total": {
+      "status": "checked",
+      "how": "per-rate tax under floor, half-up or ceil; grand total; internal consistency only"
+    },
+    "recipient_name": {
+      "status": "checked",
+      "how": "compared with the PO buyer"
+    },
+    "item_descriptions": {
+      "status": "checked",
+      "how": "compared with the PO lines"
+    },
+    "invoice_number": {
+      "status": "partial",
+      "how": "only used as the duplicate key; a misread number is not detected"
+    }
+  },
+  "unchecked_fields": [],
+  "tax_convention": [
+    "floor",
+    "half_up"
+  ],
+  "audit": [
+    {
+      "node": "ingest",
+      "event": "received",
+      "invoice_id": "invoice_ok",
+      "version": "v3_verify_po"
+    },
+    {
+      "node": "verify",
+      "event": "passed",
+      "reasons": []
+    },
+    {
+      "node": "check_duplicate",
+      "event": "unique",
+      "duplicate_of": null
+    },
+    {
+      "node": "match_po",
+      "event": "matched",
+      "po_id": "PO-EX-001",
+      "reasons": []
+    },
+    {
+      "node": "decide",
+      "event": "auto_approve",
+      "reasons": []
+    }
+  ],
+  "recorded": false,
+  "summary": "invoice_ok: POST\n  - every enabled check passed\n  Checks run: schema, check_digit, registry, name, tax, duplicate, po_match  (profile v3_verify_po)\n  Validated on synthetic invoices only; not tax or accounting advice."
+}

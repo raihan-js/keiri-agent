@@ -4,6 +4,8 @@
 
 Write-up: [PO Matching Looked Like It Halved Unsafe Invoice Approvals Until I Checked Why](https://dev.to/raihan-js/po-matching-looked-like-it-halved-unsafe-invoice-approvals-until-i-checked-why-1hj8)
 
+**Part of a series.** [Invoice-Check JP](https://github.com/raihan-js/invoice-check-jp) builds the extractor, the verification checks and the synthetic dataset; Keiri-Agent (this repository) turns them into an agent that decides what to do with each invoice; the write-up above explains what the evaluation showed.
+
 A LangGraph back-office agent for Japanese qualified invoices (適格請求書). It takes the extraction of [Invoice-Check JP](https://github.com/raihan-js/invoice-check-jp), verifies it, matches a purchase order, and either posts the invoice, sends it to a human reviewer, or rejects it, with an audit trail and a state that survives a restart.
 
 > **Status: all four milestones done (graph, durability and review, LangSmith evaluation, CI gate).** The protocol was fixed in advance in [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md); results and the post-hoc analysis are in [`results/REPORT.md`](results/REPORT.md). Everything here runs on **synthetic** invoices, a **synthetic** registry and **synthetic** purchase orders. This is not an accounting product and gives no tax advice.
@@ -126,6 +128,17 @@ That is one setup, not a law of LangGraph; it is enough to say the default is no
 - **The default durability mode lost the last step** in the kill test (above): the first version of the restart test failed with the next node `__start__` instead of `extract`, which is how it was found.
 - **The oracle test.** With a perfect extraction the full graph must reproduce the expected decision for all 300 validation and all 600 test invoices (`tests/test_oracle.py`). It passed on the first run, so in these 900 cases no purchase order was matched to the wrong invoice and every injected document issue was caught by a check. Disagreements seen later with the real extractor are extraction errors that the checks route to review.
 
+## Use it as a skill
+
+The deterministic part of the decision, without LangGraph, PostgreSQL or any model, is packaged as a standalone skill in [`skill/jp-invoice-verifier/`](skill/jp-invoice-verifier/): a `SKILL.md` an agent can follow plus a standard-library-only Python script. You (or your agent) read the invoice into the JSON schema; the script checks the T-number check digit, looks the number and issuer name up in an offline registry file you supply, recomputes the per-rate tax, checks a local ledger for duplicates, matches a PO, and returns `post`, `review` or `reject` with reasons, the fields nothing checked, and an audit trail. It makes no network calls and writes only the ledger file you name, and only with `--commit`.
+
+```bash
+python3 skill/jp-invoice-verifier/scripts/verify_invoice.py skill/jp-invoice-verifier/examples/invoice_ok.json \
+    --registry skill/jp-invoice-verifier/examples/registry_example.json --format text
+```
+
+It is held to the graph by a parity test: on the 600 synthetic test invoices (each with a perfect and the fine-tuned extraction, 1,200 decisions with reasons) the skill and the graph agree on every one, and on 6,000 randomly corrupted invoices the verification layers agree on decisions and reasons. Without a registry file the skill can only route to `review` (the evaluated rule never approves without the registry and issuer-name checks). Same limits as above: synthetic validation only, recipient, invoice number, issue date and item text unchecked without a PO, not tax or accounting advice. Licences: [`LICENSES.md`](LICENSES.md).
+
 ## Reproduce
 
 ```bash
@@ -133,6 +146,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev,api]"
 .venv/bin/python scripts/fetch_data.py        # gold labels + synthetic registry (public dataset, CC-BY-4.0)
 cp .env.example .env && sed -i 's/change-me/<a password>/g' .env && docker compose up -d     # PostgreSQL on 127.0.0.1:55432
 .venv/bin/python -m pytest tests -q           # 73 tests (the Postgres ones skip if the database is not reachable)
+.venv/bin/python -m pytest skill/jp-invoice-verifier/tests -q   # the skill's tests, including parity with the graph
 .venv/bin/python scripts/run_eval.py --name test300 --split test --ids data/eval300_ids.json --preds ../invoice-check-jp/results/preds/qlora_test.jsonl   # offline evaluation
 .venv/bin/python scripts/serve.py             # review page at http://127.0.0.1:8800/
 ```

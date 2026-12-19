@@ -1,0 +1,47 @@
+name: Wrong decision
+description: The agent (or the skill) posted, reviewed or rejected an invoice it should not have
+labels: [wrong-decision]
+body:
+  - type: markdown
+    attributes:
+      value: "Synthetic or made-up data only. A reduced example that still shows the problem helps most."
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you see it
+      options: ["LangGraph agent (keiriagent)", "Skill (skill/jp-invoice-verifier)", "Both"]
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong
+      options: ["Posted but should have been reviewed or rejected (unsafe approval)", "Sent to review but should have been posted", "Rejected but is not a duplicate", "Not rejected but is a duplicate", "Reasons are wrong or missing"]
+    validations:
+      required: true
+  - type: textarea
+    id: invoice
+    attributes:
+      label: Invoice JSON
+      description: Schema in skill/jp-invoice-verifier/references/schema.md
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Registry entry, PO and ledger entry involved
+      description: Whatever else the decision read (made-up values are fine).
+      render: json
+  - type: textarea
+    id: got
+    attributes:
+      label: Decision and reasons you got
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Decision you expected, and why
+    validations:
+      required: true
