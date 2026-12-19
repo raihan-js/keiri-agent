@@ -1,5 +1,7 @@
 # Keiri-Agent
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25424230.svg)](https://doi.org/10.5281/zenodo.25424230)
+
 ![Keiri-Agent results](images/keiri-agent.png)
 
 Write-up: [PO Matching Looked Like It Halved Unsafe Invoice Approvals Until I Checked Why](https://dev.to/raihan-js/po-matching-looked-like-it-halved-unsafe-invoice-approvals-until-i-checked-why-1hj8)
@@ -159,5 +161,7 @@ cp .env.example .env && sed -i 's/change-me/<a password>/g' .env && docker compo
 4. CI gate and release: done (exact per-invoice gate, GitHub Action, write-up).
 
 Not yet done: a live extractor served with vLLM (the evaluation replays stored extractions), LangSmith screenshots in the repo (the experiments are listed in `results/langsmith_experiments.md`), and any test on real invoices or purchase orders.
+
+**Cite:** the archived releases have a DOI on Zenodo. `10.5281/zenodo.25424230` always points to the latest version; the exact version used for each release is listed on the [Zenodo record](https://doi.org/10.5281/zenodo.25424230). `CITATION.cff` has the same entry.
 
 Licence: MIT for the code. Data: Invoice-Check JP (CC-BY-4.0, synthetic). The extractor adapter used elsewhere is non-commercial (Qwen Research License).
