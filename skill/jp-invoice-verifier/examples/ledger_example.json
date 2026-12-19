@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "invoice_id": "prev-0001",
+      "supplier_reg_no": "T4305454360012",
+      "invoice_number": "No.-80413",
+      "issue_date": "2026-04-06",
+      "grand_total": 92021,
+      "approved_by": "auto",
+      "override_reasons": []
+    }
+  ]
+}

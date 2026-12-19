@@ -1,0 +1,115 @@
+{
+  "skill": "jp-invoice-verifier",
+  "version": "1.0",
+  "invoice_id": "invoice_bad_tax",
+  "profile": "v2_verify",
+  "decision": "review",
+  "policy_decision": "human_review",
+  "reasons": [
+    "tax:tax_mismatch"
+  ],
+  "reasons_explained": {
+    "tax:tax_mismatch": "a printed per-rate tax matches none of floor, half-up or ceil"
+  },
+  "checks": {
+    "schema": {
+      "status": "pass",
+      "codes": []
+    },
+    "check_digit": {
+      "status": "pass",
+      "codes": []
+    },
+    "registry": {
+      "status": "pass",
+      "codes": []
+    },
+    "name": {
+      "status": "pass",
+      "codes": []
+    },
+    "tax": {
+      "status": "fail",
+      "codes": [
+        "tax:tax_mismatch"
+      ]
+    },
+    "duplicate": {
+      "status": "not_run",
+      "duplicate_of": null
+    },
+    "po_match": {
+      "status": "not_run",
+      "po_id": null,
+      "reasons": []
+    }
+  },
+  "field_coverage": {
+    "issuer_name": {
+      "status": "checked",
+      "how": "compared with the registry name"
+    },
+    "registration_number": {
+      "status": "checked",
+      "how": "check digit and registry lookup"
+    },
+    "issue_date": {
+      "status": "partial",
+      "how": "must parse and lie in 2023-10-01..2026-12-31, and the registration must be valid on it; whether it is the right date is not checked"
+    },
+    "tax_included": {
+      "status": "checked",
+      "how": "used in the tax arithmetic (a wrong flag changes the expected tax); internal consistency only"
+    },
+    "items_amounts": {
+      "status": "checked",
+      "how": "quantity x unit price = amount, per-rate sums; internal consistency only"
+    },
+    "totals_and_grand_total": {
+      "status": "checked",
+      "how": "per-rate tax under floor, half-up or ceil; grand total; internal consistency only"
+    },
+    "recipient_name": {
+      "status": "unchecked",
+      "how": "no check without a PO file"
+    },
+    "item_descriptions": {
+      "status": "unchecked",
+      "how": "no check without a PO file"
+    },
+    "invoice_number": {
+      "status": "unchecked",
+      "how": "no check without a ledger file"
+    }
+  },
+  "unchecked_fields": [
+    "invoice_number",
+    "item_descriptions",
+    "recipient_name"
+  ],
+  "tax_convention": [],
+  "audit": [
+    {
+      "node": "ingest",
+      "event": "received",
+      "invoice_id": "invoice_bad_tax",
+      "version": "v2_verify"
+    },
+    {
+      "node": "verify",
+      "event": "failed",
+      "reasons": [
+        "tax:tax_mismatch"
+      ]
+    },
+    {
+      "node": "decide",
+      "event": "human_review",
+      "reasons": [
+        "tax:tax_mismatch"
+      ]
+    }
+  ],
+  "recorded": false,
+  "summary": "invoice_bad_tax: REVIEW (a person must look at it)\n  - tax:tax_mismatch: a printed per-rate tax matches none of floor, half-up or ceil\n  Checks run: schema, check_digit, registry, name, tax  (profile v2_verify)\n  Not checked at all: invoice_number, item_descriptions, recipient_name\n  Validated on synthetic invoices only; not tax or accounting advice."
+}

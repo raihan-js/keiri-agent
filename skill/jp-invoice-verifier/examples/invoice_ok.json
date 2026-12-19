@@ -1,0 +1,37 @@
+{
+  "issuer_name": "株式会社水無月電機",
+  "registration_number": "T4305454360012",
+  "issue_date": "2026-04-06",
+  "recipient_name": "合同会社山吹運輸",
+  "invoice_number": "No.-80413",
+  "tax_included": false,
+  "items": [
+    {
+      "description": "保守点検費用",
+      "quantity": 1,
+      "unit_price": 80180,
+      "amount": 80180,
+      "rate": 10
+    },
+    {
+      "description": "※菓子折り",
+      "quantity": 2,
+      "unit_price": 1770,
+      "amount": 3540,
+      "rate": 8
+    }
+  ],
+  "totals": [
+    {
+      "rate": 10,
+      "subtotal": 80180,
+      "tax": 8018
+    },
+    {
+      "rate": 8,
+      "subtotal": 3540,
+      "tax": 283
+    }
+  ],
+  "grand_total": 92021
+}

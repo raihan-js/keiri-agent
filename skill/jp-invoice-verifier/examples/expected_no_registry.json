@@ -1,0 +1,119 @@
+{
+  "skill": "jp-invoice-verifier",
+  "version": "1.0",
+  "invoice_id": "invoice_ok",
+  "profile": "v2_verify",
+  "decision": "review",
+  "policy_decision": "human_review",
+  "reasons": [
+    "registry:unchecked"
+  ],
+  "reasons_explained": {
+    "registry:unchecked": "no registry file was supplied, so the number and the issuer name could not be confirmed"
+  },
+  "checks": {
+    "schema": {
+      "status": "pass",
+      "codes": []
+    },
+    "check_digit": {
+      "status": "pass",
+      "codes": []
+    },
+    "registry": {
+      "status": "unchecked",
+      "codes": [
+        "registry:unchecked"
+      ]
+    },
+    "name": {
+      "status": "unchecked",
+      "codes": []
+    },
+    "tax": {
+      "status": "pass",
+      "codes": []
+    },
+    "duplicate": {
+      "status": "not_run",
+      "duplicate_of": null
+    },
+    "po_match": {
+      "status": "not_run",
+      "po_id": null,
+      "reasons": []
+    }
+  },
+  "field_coverage": {
+    "issuer_name": {
+      "status": "unchecked",
+      "how": "needs a registry file"
+    },
+    "registration_number": {
+      "status": "partial",
+      "how": "check digit only"
+    },
+    "issue_date": {
+      "status": "partial",
+      "how": "must parse and lie in 2023-10-01..2026-12-31; whether it is the right date is not checked"
+    },
+    "tax_included": {
+      "status": "checked",
+      "how": "used in the tax arithmetic (a wrong flag changes the expected tax); internal consistency only"
+    },
+    "items_amounts": {
+      "status": "checked",
+      "how": "quantity x unit price = amount, per-rate sums; internal consistency only"
+    },
+    "totals_and_grand_total": {
+      "status": "checked",
+      "how": "per-rate tax under floor, half-up or ceil; grand total; internal consistency only"
+    },
+    "recipient_name": {
+      "status": "unchecked",
+      "how": "no check without a PO file"
+    },
+    "item_descriptions": {
+      "status": "unchecked",
+      "how": "no check without a PO file"
+    },
+    "invoice_number": {
+      "status": "unchecked",
+      "how": "no check without a ledger file"
+    }
+  },
+  "unchecked_fields": [
+    "invoice_number",
+    "issuer_name",
+    "item_descriptions",
+    "recipient_name"
+  ],
+  "tax_convention": [
+    "floor",
+    "half_up"
+  ],
+  "audit": [
+    {
+      "node": "ingest",
+      "event": "received",
+      "invoice_id": "invoice_ok",
+      "version": "v2_verify"
+    },
+    {
+      "node": "verify",
+      "event": "failed",
+      "reasons": [
+        "registry:unchecked"
+      ]
+    },
+    {
+      "node": "decide",
+      "event": "human_review",
+      "reasons": [
+        "registry:unchecked"
+      ]
+    }
+  ],
+  "recorded": false,
+  "summary": "invoice_ok: REVIEW (a person must look at it)\n  - registry:unchecked: no registry file was supplied, so the number and the issuer name could not be confirmed\n  Checks run: schema, check_digit, tax  (profile v2_verify)\n  Not checked at all: invoice_number, issuer_name, item_descriptions, recipient_name\n  Validated on synthetic invoices only; not tax or accounting advice."
+}
