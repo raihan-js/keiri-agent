@@ -35,7 +35,7 @@ class LineItem:
 class RateTotal:
     rate: int
     subtotal: int        # amount subject to this rate, as printed
-    tax: int             # tax for this rate, as printed
+    tax: int             # tax for this rate, as printed; None = not printed (a simplified invoice may show only the applicable rate)
 
 
 @dataclass
@@ -44,6 +44,7 @@ class TaxResult:
     errors: list = field(default_factory=list)       # codes, see below
     matched: dict = field(default_factory=dict)      # rate -> list of conventions whose tax equals the printed tax
     convention: list = field(default_factory=list)   # conventions that explain every rate at once (may be empty)
+    not_printed: list = field(default_factory=list)  # rates whose tax amount was not printed, so the tax check could not run for them
 
 
 def expected_tax(subtotal, rate, tax_included, rounding):
@@ -72,15 +73,18 @@ def check_invoice_tax(items, totals, grand_total, tax_included):
             errors.append("rate_missing")
         elif stated[rate].subtotal != s:
             errors.append("subtotal_mismatch")
-    matched = {}
+    matched, not_printed = {}, []
     for rate, t in stated.items():
+        if t.tax is None:
+            not_printed.append(rate)
+            continue
         matched[rate] = [name for name in ROUNDINGS if expected_tax(t.subtotal, rate, tax_included, name) == t.tax]
         if not matched[rate]:
             errors.append("tax_mismatch")
-    convention = [n for n in ROUNDINGS if stated and all(n in matched[r] for r in matched)]
+    convention = [n for n in ROUNDINGS if matched and all(n in matched[r] for r in matched)]
     subtotal_sum = sum(t.subtotal for t in totals)
-    tax_sum = sum(t.tax for t in totals)
+    tax_sum = sum(t.tax for t in totals if t.tax is not None)      # None only occurs with tax-included amounts, where the sum is not used
     expected_total = subtotal_sum if tax_included else subtotal_sum + tax_sum
     if grand_total != expected_total:
         errors.append("total_mismatch")
-    return TaxResult(ok=not errors, errors=sorted(set(errors)), matched=matched, convention=convention)
+    return TaxResult(ok=not errors, errors=sorted(set(errors)), matched=matched, convention=convention, not_printed=sorted(not_printed))

@@ -41,6 +41,10 @@ from checks.verify import verify as skill_verify                         # noqa:
 from registry_offline import OfflineRegistry                             # noqa: E402
 from verify_invoice import run                                           # noqa: E402
 
+# The skill's issue-date window rolls forward (see checks/schema.py); the repository's ends on 2026-12-31 because that is where its synthetic
+# data ends. Parity is checked on the repository's rule, so the skill is pinned to it here. This is the one deliberate difference.
+GRAPH_DATE_MAX = "2026-12-31"
+
 GOLD = read_jsonl(DATA / "gold_test.jsonl")
 CASES = build_cases(GOLD, seed=0)
 STORE, SEED = stores_from_cases(CASES)
@@ -73,7 +77,7 @@ def _skill_decisions(extractions, tmp_path):
     out = {}
     for g in sorted(GOLD, key=lambda x: x["invoice_id"]):
         i = g["invoice_id"]
-        result, policy = run(copy.deepcopy(extractions(i)), i, registry, store, ledger)
+        result, policy = run(copy.deepcopy(extractions(i)), i, registry, store, ledger, date_max=GRAPH_DATE_MAX)
         if policy == "auto_approve":                                    # the graph posts auto-approved invoices into the shared ledger
             ledger.post(i, {"supplier_reg_no": extractions(i).get("registration_number"), "invoice_number": extractions(i).get("invoice_number")})
         out[i] = (policy, list(result["reasons"]))
@@ -160,7 +164,7 @@ def test_verification_layers_agree_on_randomly_corrupted_invoices():
     for k in range(n):
         t = _mutations(rng, rng.choice(base))
         a = repo_verify(t, repo_reg)
-        b = skill_verify(t, skill_reg)
+        b = skill_verify(t, skill_reg, date_max=GRAPH_DATE_MAX)
         assert (a.approved, list(a.reasons), dict(a.detail)) == (b.approved, list(b.reasons), dict(b.detail)), (k, t)
         reasons.update(a.reasons)
     assert len(reasons) >= 15, reasons                              # the corruptions reached a wide range of reason codes

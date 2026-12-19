@@ -1,0 +1,16 @@
+{
+  "invoice_type": "simplified",
+  "issuer_name": "株式会社水無月電機",
+  "registration_number": "T4305454360012",
+  "issue_date": "2026-05-12",
+  "tax_included": true,
+  "items": [
+    {"description": "コピー用紙 A4", "quantity": 1, "unit_price": 550, "amount": 550, "rate": 10},
+    {"description": "※ミネラルウォーター", "quantity": 2, "unit_price": 108, "amount": 216, "rate": 8}
+  ],
+  "totals": [
+    {"rate": 10, "subtotal": 550, "tax": 50},
+    {"rate": 8, "subtotal": 216, "tax": 16}
+  ],
+  "grand_total": 766
+}

@@ -1,7 +1,8 @@
 {
   "skill": "jp-invoice-verifier",
-  "version": "1.0",
+  "version": "1.1",
   "invoice_id": "invoice_duplicate",
+  "invoice_type": "standard",
   "profile": "v3_verify_po",
   "decision": "reject",
   "policy_decision": "reject",
@@ -53,7 +54,7 @@
     },
     "issue_date": {
       "status": "partial",
-      "how": "must parse and lie in 2023-10-01..2026-12-31, and the registration must be valid on it; whether it is the right date is not checked"
+      "how": "must parse and lie between 2023-10-01 and a month after today, and the registration must be valid on it; whether it is the right date is not checked"
     },
     "tax_included": {
       "status": "checked",
@@ -85,6 +86,7 @@
     "floor",
     "half_up"
   ],
+  "notes": [],
   "audit": [
     {
       "node": "ingest",

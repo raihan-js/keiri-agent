@@ -1,6 +1,6 @@
 [project]
 name = "keiriagent"
-version = "0.1.1"
+version = "0.1.2"
 description = "A LangGraph back-office agent for Japanese qualified invoices: extract, verify, match a purchase order, human approval, durable state, LangSmith evaluation"
 requires-python = ">=3.10"
 dependencies = [

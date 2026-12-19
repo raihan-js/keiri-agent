@@ -1,6 +1,6 @@
 ---
 name: jp-invoice-verifier
-description: Verify an already-extracted Japanese qualified invoice (適格請求書) with deterministic checks and route it to post, review or reject. Checks the T-number check digit, looks the number and issuer name up in an offline registry file, recomputes per-rate consumption tax, detects duplicates against a local ledger, matches a purchase order, and returns reasons plus an audit trail. Use when the user asks to check, approve, route or audit a Japanese invoice or 請求書 (T-number, インボイス, 消費税, 発注書 matching). No language model in the decision, no network. Validated on synthetic invoices only.
+description: Verify an already-extracted Japanese qualified invoice (適格請求書) with deterministic checks and route it to post, review or reject. Checks the T-number check digit, looks the number and issuer name up in an offline registry file, recomputes per-rate consumption tax, detects duplicates against a local ledger, matches a purchase order, and returns reasons plus an audit trail. Also reads shop and restaurant receipts that carry a T-number (適格簡易請求書). Use when the user asks to check, approve, route or audit a Japanese invoice or 請求書 (T-number, インボイス, 消費税, 発注書 matching). No language model in the decision, no network. Validated on synthetic invoices only.
 ---
 
 # Japanese qualified invoice verifier
@@ -29,6 +29,18 @@ You (the agent) read the invoice and fill a fixed JSON schema. A script then dec
 ```
 
 Copy numbers exactly as printed (integers in yen, no commas). `rate` is 10, or 8 for lines marked ※ (reduced rate). `tax_included` is true when the printed line amounts already include tax. Era dates (令和7年4月1日) are accepted. If a field is unreadable, omit it; do not invent it.
+
+**Dates.** Write the full date. A year printed with two digits (`26年9月19日`) is 2026 only when the document makes the century plain; if it does not, ask. The accepted range runs from 2023-10-01 to a month after today.
+
+**Discounts.** Enter a discount as its own line with a negative amount (`quantity` 1, `unit_price` and `amount` both `-48`, the rate of the discounted item), or enter the discounted line at its net price (a line printed `138 50%引 ¥69` becomes `unit_price` 69, `amount` 69). Never leave `quantity` x `unit_price` different from `amount`: the script reads that as an error in the invoice.
+
+### Receipts and other simplified invoices (適格簡易請求書)
+
+A receipt from a shop, restaurant, taxi or car park that shows a registration number is a simplified qualified invoice: it has no addressee. Add `"invoice_type": "simplified"` and leave `recipient_name` out (include it only if one is printed). Do **not** invent a recipient such as 上様 or the user's company to get past the schema.
+
+If a receipt prints only the applicable rate and no tax amount (for example `内税対象金額(10%) ¥6,560`) and its amounts include tax, give the rate and the subtotal and leave `tax` out of that entry. The tax check then skips that rate, never guesses it, and the result says so in `notes`.
+
+Receipts usually print a brand or store name, not the registered legal name, so with a registry file expect `name:different` and a review; that is the check working, and a person decides. The skill does not check that the issuer is a business allowed to issue simplified invoices. A receipt printed with a named addressee is a normal invoice: leave `invoice_type` out.
 
 ## Files the script can use
 
@@ -65,10 +77,11 @@ Always include the "not checked" line. `post` means "no enabled check found a pr
 
 ## Limits (say them when asked what this does)
 
-- Validated on **synthetic** invoices only. No real-document validation has been run.
+- Validated on **synthetic** invoices only. The only real documents it has seen are seven receipt photos from a public dataset, read and run through it as a smoke test while version 1.1 was built; that is not a validation and gives no accuracy figure.
 - Invoice number, issue date (beyond a valid range and the registration window), recipient and item descriptions are **not verified** unless a PO is supplied (then recipient and items are compared to it). A misread invoice number can also hide a duplicate.
 - Tax is checked for **internal consistency** under floor, half-up or ceil, per rate; a 1 yen difference toward another convention passes (`references/rounding.md`). A consistently wrong set of numbers passes.
 - Sole proprietors and individuals are not covered. Only corporations are read from the NTA file.
+- Receipts: the issuer's eligibility to issue a simplified invoice is not checked; a store name on a receipt usually differs from the legal name, so such receipts mostly go to review. Credit notes, multi-page invoices and lines outside the 10% / 8% rates (non-taxable, exempt) are not handled.
 - Not tax, legal or accounting advice and not an accounting product. A person owns every `post`.
 
 More: `references/rules.md` (what each check does), `references/limitations.md`.
