@@ -59,7 +59,7 @@ def create_app(deps, dsn, version="v3_verify_po"):
         finally:
             pool.close()
 
-    app = FastAPI(title="Keiri-Agent", version="0.1.0", lifespan=lifespan,
+    app = FastAPI(title="Keiri-Agent", version="0.1.1", lifespan=lifespan,
                   description="LangGraph back-office agent for synthetic Japanese qualified invoices. Not an accounting product; no tax advice.")
 
     @app.get("/health")
