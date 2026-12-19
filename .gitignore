@@ -7,3 +7,5 @@ data/invoice-check-jp/
 data/raw/
 .env
 *.key
+.claude
+/docs
